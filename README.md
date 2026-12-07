@@ -1,36 +1,64 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# StudySync
 
-## Getting Started
+StudySync helps online graduate students form course-based study groups around real schedule overlap, propose sessions, and RSVP in their own time zones.
 
-First, run the development server:
+## Current foundation
+
+- Responsive landing page based on the validated prototype
+- Supabase email/password sign-up, confirmation callback, login, logout, and session refresh
+- Course and preference onboarding
+- Interactive weekly availability grid
+- Suggested-group and dashboard views
+- PostgreSQL schema with row-level security for groups, requests, sessions, RSVPs, and posts
+- GitHub Actions checks for lint and production builds
+
+## Stack
+
+- Next.js App Router and TypeScript
+- React and responsive custom CSS
+- Supabase Auth and PostgreSQL
+- Vercel-ready deployment
+
+## Local setup
+
+1. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Create a Supabase project and run `supabase/migrations/202612070001_initial_schema.sql` in its SQL editor.
+
+3. Copy `.env.example` to `.env.local` and add the Supabase project URL and publishable key.
+
+4. In Supabase Auth URL configuration, add `http://localhost:3000/auth/callback` as an allowed redirect URL.
+
+5. Start the app:
+
+   ```bash
+   npm run dev
+   ```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+Without environment variables, public pages and the dashboard render in preview mode; account creation and saved data remain disabled.
+
+## Commands
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run lint
+npm run build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Data safety
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Do not commit `.env.local`, Supabase secrets, or real student records. Demo data should remain fictional.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Roadmap
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Persist and rank group matches by shared availability
+- Group creation and organizer approval workflow
+- Group calendar, session proposals, and RSVP updates
+- Notifications and email reminders
+- End-to-end Playwright coverage
