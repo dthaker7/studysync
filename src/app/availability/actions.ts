@@ -25,15 +25,7 @@ export async function saveAvailability(formData: FormData) {
     .filter(({ day, hour }) => Number.isInteger(day) && day >= 0 && day <= 6 && Number.isInteger(hour) && hour >= 9 && hour <= 22)
     .map((slot) => [`${slot.day}-${slot.hour}`, slot])).values()];
 
-  const { error: deleteError } = await supabase.from("availability_slots").delete().eq("profile_id", userId);
-  if (deleteError) throw new Error(deleteError.message);
-  if (slots.length) {
-    const { error } = await supabase.from("availability_slots").insert(
-      slots.map(({ day, hour }) => ({ profile_id: userId, day_of_week: day, start_minute: hour * 60, end_minute: (hour + 1) * 60 })),
-    );
-    if (error) throw new Error(error.message);
-  }
-  const { error: profileError } = await supabase.from("profiles").update({ onboarding_completed: true }).eq("id", userId);
-  if (profileError) throw new Error(profileError.message);
+  const { error } = await supabase.rpc("replace_study_availability", { p_slots: slots });
+  if (error) throw new Error(error.message);
   redirect("/find-groups?saved=1");
 }
