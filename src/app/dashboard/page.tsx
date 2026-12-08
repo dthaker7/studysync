@@ -1,58 +1,30 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { AppHeader } from "@/components/app-header";
-import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { createClient } from "@/lib/supabase/server";
-
 export const metadata: Metadata = { title: "Dashboard" };
-
 export default async function DashboardPage() {
-  let name = "Student";
-  let availabilityCount = 0;
-  const configured = isSupabaseConfigured();
-  if (configured) {
-    const supabase = await createClient();
-    const { data } = await supabase.auth.getClaims();
-    name = String(data?.claims?.user_metadata?.full_name ?? data?.claims?.email?.split("@")[0] ?? "Student");
-    const userId = data?.claims?.sub;
-    if (userId) {
-      const { count } = await supabase.from("availability_slots").select("id", { count: "exact", head: true }).eq("profile_id", userId);
-      availabilityCount = count ?? 0;
-    }
-  }
-
-  return (
-    <>
-      <AppHeader name={name} />
-      <main className="dashboard">
-        {!configured ? <div className="setup-note"><strong>Preview mode:</strong> connect a Supabase project in <code>.env.local</code> to enable real accounts and saved data.</div> : null}
-        <h1>Good evening, {name}</h1>
-        <p className="dashboard-lede">Here&apos;s your week. All times are shown in your time zone.</p>
-        <div className="dashboard-grid">
-          <section className="panel">
-            <h2>Upcoming sessions</h2>
-            <article className="session-card">
-              <div className="date-block"><span>SAT</span><b>21</b></div>
-              <div><h3>Paxos &amp; Raft walkthrough</h3><p>10:00–11:30 AM · Night Owl Coders · CS 425</p></div>
-              <span className="going">Going ✓</span>
-            </article>
-            <div className="empty-callout">
-              <strong>No session yet for Exam Review Crew</strong>
-              <p>Pick a time on the group calendar. We highlight when everyone is free.</p>
-              <Link className="button button-small" href="/groups/exam-review-crew?member=1&tab=calendar">Find a time</Link>
-            </div>
-            <div className="availability-inline"><strong>Your availability</strong><span>{availabilityCount} hrs/week</span><Link href="/availability">Edit availability</Link></div>
-          </section>
-          <aside className="panel">
-            <h2>My groups</h2>
-            <div className="group-list">
-              <Link className="group-row" href="/groups/exam-review-crew?member=1"><strong>Exam Review Crew</strong><span>CS 409 · 4 members</span></Link>
-              <Link className="group-row" href="/groups/night-owl-coders?member=1"><strong>Night Owl Coders</strong><span>CS 425 · 5 members</span></Link>
-            </div>
-            <Link className="button button-secondary button-small find-more" href="/find-groups">+ Find more groups</Link>
-          </aside>
-        </div>
-      </main>
-    </>
-  );
+  const db=await createClient();
+  const {data:claims}=await db.auth.getClaims();
+  const user=claims?.claims?.sub;
+  if(!user) redirect("/login");
+  const name=String(claims.claims.user_metadata?.full_name??claims.claims.email?.split("@")[0]??"Student");
+  const [{data:profile,error:profileError},{data:memberships,error:memberError},{count,error:availabilityError}]=await Promise.all([
+    db.from("profiles").select("timezone,onboarding_completed").eq("id",user).maybeSingle(),
+    db.from("group_members").select("group_id,role").eq("profile_id",user),
+    db.from("availability_slots").select("id",{count:"exact",head:true}).eq("profile_id",user)
+  ]);
+  if(profileError||memberError||availabilityError) throw new Error("Could not load your dashboard.");
+  if(!profile) redirect("/onboarding");
+  if(!profile.onboarding_completed) redirect("/availability");
+  const ids=(memberships??[]).map(m=>m.group_id);
+  const [{data:groups,error:groupError},{data:sessions,error:sessionError}]=ids.length?await Promise.all([
+    db.from("study_groups").select("id,name,focus").in("id",ids),
+    db.from("sessions").select("id,group_id,title,starts_at,ends_at").in("group_id",ids).gte("ends_at",new Date().toISOString()).order("starts_at")
+  ]):[{data:[],error:null},{data:[],error:null}];
+  if(groupError||sessionError) throw new Error("Could not load your groups.");
+  const {data:rsvps}=sessions?.length?await db.from("session_rsvps").select("session_id,response").eq("profile_id",user).in("session_id",sessions.map(s=>s.id)):{data:[]};
+  const format=(d:string)=>{try{return new Intl.DateTimeFormat("en-US",{timeZone:profile.timezone,weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(d));}catch{return new Date(d).toISOString();}};
+  return <><AppHeader name={name}/><main className="dashboard"><h1>Welcome, {name}</h1><p className="dashboard-lede">Your study groups and upcoming sessions, in your selected time zone.</p><div className="dashboard-grid"><section className="panel"><h2>Upcoming sessions</h2>{!sessions?.length&&<div className="empty-callout"><strong>No upcoming sessions</strong><p>Join a group and propose a time on its calendar.</p><Link className="button button-small" href="/find-groups">Find groups</Link></div>}{(sessions??[]).map(s=><article key={s.id} className="session-card"><div><h3><Link href={"/groups/"+s.group_id}>{s.title}</Link></h3><p>{groups?.find(g=>g.id===s.group_id)?.name} · {format(s.starts_at)}</p><p>RSVP: {rsvps?.find(r=>r.session_id===s.id)?.response?.replaceAll("_"," ")??"Not answered"}</p></div></article>)}<div className="availability-inline"><strong>Your availability</strong><span>{count??0} hrs/week</span><Link href="/availability">Edit availability</Link></div></section><aside className="panel"><h2>My groups</h2>{!groups?.length&&<p>You have not joined a study group yet.</p>}<div className="group-list">{(groups??[]).map(g=><Link key={g.id} className="group-row" href={"/groups/"+g.id}><strong>{g.name}</strong><span>{g.focus.replaceAll("_"," ")}</span></Link>)}</div><Link className="button button-secondary button-small find-more" href="/find-groups">+ Find more groups</Link></aside></div></main></>;
 }
