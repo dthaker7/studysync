@@ -60,6 +60,9 @@ export async function proposeSession(form: FormData) {
     try { const parsed = new URL(url); valid = parsed.protocol === "https:" || parsed.protocol === "http:"; } catch { /* invalid URL */ }
     if (!valid) fail(path,"Enter a valid meeting URL.");
   }
+  const { data: shared, error: sharedError } = await db.rpc("study_shared_times", { p_group: group });
+  const sharedTimes = new Set((shared ?? []).map((slot: { starts_at: string }) => Date.parse(slot.starts_at)));
+  if (sharedError || !Array.from({ length: duration / 30 }, (_, i) => start + i * 1800000).every(t => sharedTimes.has(t))) fail(path, "Choose a time and duration when everyone is free.");
   const { error } = await db.from("sessions").insert({ group_id: group, created_by: user, title, starts_at: new Date(start).toISOString(), ends_at: new Date(start + duration*60000).toISOString(), meeting_url: url || null, agenda: field(form,"agenda").slice(0,2000) });
   if (error) fail(path,"Could not schedule session. Only members may schedule.");
   redirect(path);
