@@ -19,7 +19,7 @@ export async function proxy(request: NextRequest) {
   });
 
   const { data } = await supabase.auth.getClaims();
-  const protectedRoute = ["/dashboard", "/onboarding", "/groups", "/availability"].some(
+  const protectedRoute = ["/dashboard", "/onboarding", "/groups", "/find-groups", "/availability"].some(
     (path) => request.nextUrl.pathname.startsWith(path),
   );
 

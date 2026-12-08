@@ -5,10 +5,10 @@ import { saveAvailability } from "@/app/availability/actions";
 
 const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 const hours = Array.from({ length: 14 }, (_, index) => index + 9);
-const initial = new Set(["0-19", "0-20", "1-20", "1-21", "2-19", "3-20", "3-21", "5-10", "5-11", "6-10", "6-11", "6-14"]);
+export const suggestedAvailability = ["0-19", "0-20", "1-20", "1-21", "2-19", "3-20", "3-21", "5-10", "5-11", "6-10", "6-11", "6-14"];
 
-export function AvailabilityGrid() {
-  const [selected, setSelected] = useState(initial);
+export function AvailabilityGrid({ initialSlots = suggestedAvailability }: { initialSlots?: string[] }) {
+  const [selected, setSelected] = useState(() => new Set(initialSlots));
   const toggle = (key: string) => setSelected((current) => {
     const next = new Set(current);
     if (next.has(key)) next.delete(key); else next.add(key);
