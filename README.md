@@ -2,6 +2,8 @@
 
 StudySync helps online graduate students form course-based study groups around real schedule overlap, propose sessions, and RSVP in their own time zones.
 
+**Live site:** [studysync-dkme.onrender.com](https://studysync-dkme.onrender.com)
+
 ## Current foundation
 
 - Responsive landing page based on the validated prototype
