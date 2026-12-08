@@ -12,10 +12,12 @@ create or replace function public.decide_study_request(p_request uuid, p_approve
 returns void language plpgsql security definer set search_path = '' as $$
 declare r public.join_requests%rowtype; g public.study_groups%rowtype;
 begin
- select * into r from public.join_requests where id = p_request for update;
- if not found or r.status <> 'pending' then raise exception 'Request is not pending'; end if;
+ select * into r from public.join_requests where id = p_request;
+ if not found then raise exception 'Request not found'; end if;
  select * into g from public.study_groups where id = r.group_id for update;
  if not found or auth.uid() is null or g.organizer_id <> auth.uid() then raise exception 'Not authorized'; end if;
+ select * into r from public.join_requests where id = p_request for update;
+ if not found or r.status <> 'pending' then raise exception 'Request is not pending'; end if;
  if p_approve then
   if (select count(*) from public.group_members where group_id = g.id) >= g.max_size then raise exception 'Group is full'; end if;
   insert into public.group_members(group_id,profile_id) values(g.id,r.requester_id) on conflict do nothing;
@@ -84,7 +86,9 @@ create or replace function public.replace_study_availability(p_slots jsonb)
 returns void language plpgsql security invoker set search_path = '' as $
 declare u uuid := auth.uid();
 begin
- if u is null or not exists(select 1 from public.profiles where id=u) then raise exception 'Complete onboarding first'; end if;
+ if u is null then raise exception 'Not authenticated'; end if;
+ perform 1 from public.profiles where id=u for update;
+ if not found then raise exception 'Complete onboarding first'; end if;
  if jsonb_typeof(p_slots) is distinct from 'array' or jsonb_array_length(p_slots)>98 then raise exception 'Invalid availability'; end if;
  delete from public.availability_slots where profile_id=u;
  insert into public.availability_slots(profile_id,day_of_week,start_minute,end_minute)
@@ -95,4 +99,11 @@ end $;
 revoke all on function public.replace_study_availability(jsonb) from public;
 grant execute on function public.replace_study_availability(jsonb) to authenticated;
 
+-- Remove ambiguous correlated group_id references from existing policies.
+drop policy if exists "Members read posts" on public.group_posts;
+drop policy if exists "Members create posts" on public.group_posts;
+create policy "Members read posts" on public.group_posts for select to authenticated using (exists(select 1 from public.group_members gm where gm.group_id=group_posts.group_id and gm.profile_id=auth.uid()));
+create policy "Members create posts" on public.group_posts for insert to authenticated with check (author_id=auth.uid() and exists(select 1 from public.group_members gm where gm.group_id=group_posts.group_id and gm.profile_id=auth.uid()));
+drop policy if exists "Users create groups" on public.study_groups;
+create policy "Enrolled users create groups" on public.study_groups for insert to authenticated with check (organizer_id=auth.uid() and exists(select 1 from public.course_enrollments e where e.profile_id=auth.uid() and e.course_id=study_groups.course_id));
 commit;
