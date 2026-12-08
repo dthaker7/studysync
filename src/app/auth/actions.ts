@@ -1,7 +1,6 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
@@ -14,24 +13,6 @@ function text(formData: FormData, field: string) {
 function configurationError(): AuthState | null {
   if (isSupabaseConfigured()) return null;
   return { message: "Authentication setup is not connected yet. Add the Supabase project keys to .env.local." };
-}
-
-async function getSiteOrigin() {
-  const requestOrigin = (await headers()).get("origin");
-  const candidates = [requestOrigin, process.env.NEXT_PUBLIC_SITE_URL];
-
-  for (const candidate of candidates) {
-    if (!candidate) continue;
-
-    try {
-      const url = new URL(candidate);
-      if (url.protocol === "http:" || url.protocol === "https:") return url.origin;
-    } catch {
-      // Ignore malformed configuration and try the next safe fallback.
-    }
-  }
-
-  return "http://localhost:3000";
 }
 
 export async function signUp(_state: AuthState, formData: FormData): Promise<AuthState> {
@@ -49,18 +30,17 @@ export async function signUp(_state: AuthState, formData: FormData): Promise<Aut
   if (password !== confirmation) return { message: "The passwords do not match." };
 
   const supabase = await createClient();
-  const siteUrl = await getSiteOrigin();
-  const { error } = await supabase.auth.signUp({
+  const { data, error } = await supabase.auth.signUp({
     email,
     password,
     options: {
       data: { full_name: fullName },
-      emailRedirectTo: `${siteUrl}/auth/callback?next=/onboarding`,
     },
   });
 
   if (error) return { message: error.message };
-  return { success: true, message: "Check your email to confirm your account, then continue to your profile." };
+  if (data.session) redirect("/onboarding");
+  return { success: true, message: "Your account was created. Log in to continue." };
 }
 
 export async function signIn(_state: AuthState, formData: FormData): Promise<AuthState> {

@@ -7,7 +7,7 @@ StudySync helps online graduate students form course-based study groups around r
 ## Current foundation
 
 - Responsive landing page based on the validated prototype
-- Supabase email/password sign-up, confirmation callback, login, logout, and session refresh
+- Supabase email/password sign-up with immediate onboarding, login, logout, and session refresh
 - Course and preference onboarding
 - Interactive weekly availability grid
 - Suggested-group and dashboard views
