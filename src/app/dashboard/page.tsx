@@ -29,40 +29,40 @@ export default async function DashboardPage() {
   return (
     <>
       <AppHeader name={name}/>
-      <<main className="dashboard">
-      <<h1>Welcome, {name}</h1>
-      <<p className="dashboard-lede">Your study groups and upcoming sessions, in your selected time zone.</p>
-      <<div className="dashboard-grid">
-      <<section className="panel">
-      <<h2>Upcoming sessions</h2>{!sessions?.length&&<div className="empty-callout">
-      <<strong>No upcoming sessions</strong>
-      <<p>Join a group and propose a time on its calendar.</p>
-      <<Link className="button button-small" href="/find-groups">Find groups</Link>
-      <</div>}{(sessions??[]).map(s=>
-      <<article key={s.id} className="session-card">
-      <<div>
-      <<h3>
-      <<Link href={"/groups/"+s.group_id}>{s.title}</Link>
-      <</h3>
-      <<p>{groups?.find(g=>g.id===s.group_id)?.name} · {format(s.starts_at)}</p>
-      <<p>RSVP: {rsvps?.find(r=>r.session_id===s.id)?.response?.replaceAll("_"," ")??"Not answered"}</p>
-      <</div>
-      <</article>)}<div className="availability-inline">
-      <<strong>Your availability</strong>
-      <<span>{count??0} hrs/week</span>
-      <<Link href="/availability">Edit availability</Link>
-      <</div>
-      <</section>
-      <<aside className="panel">
-      <<h2>My groups</h2>{!groups?.length&&<p>You have not joined a study group yet.</p>}<div className="group-list">{(groups??[]).map(g=>
-      <<Link key={g.id} className="group-row" href={"/groups/"+g.id}>
-      <<strong>{g.name}</strong>
-      <<span>{g.focus.replaceAll("_"," ")}</span>
-      <</Link>)}</div>
-      <<Link className="button button-secondary button-small find-more" href="/find-groups">+ Find more groups</Link>
-      <</aside>
-      <</div>
-      <</main>
+      <main className="dashboard">
+      <h1>Welcome, {name}</h1>
+      <p className="dashboard-lede">Your study groups and upcoming sessions, in your selected time zone.</p>
+      <div className="dashboard-grid">
+      <section className="panel">
+      <h2>Upcoming sessions</h2>{!sessions?.length&&<div className="empty-callout">
+      <strong>No upcoming sessions</strong>
+      <p>Join a group and propose a time on its calendar.</p>
+      <Link className="button button-small" href="/find-groups">Find groups</Link>
+      </div>}{(sessions??[]).map(s=>
+      <article key={s.id} className="session-card">
+      <div>
+      <h3>
+      <Link href={"/groups/"+s.group_id}>{s.title}</Link>
+      </h3>
+      <p>{groups?.find(g=>g.id===s.group_id)?.name} · {format(s.starts_at)}</p>
+      <p>RSVP: {rsvps?.find(r=>r.session_id===s.id)?.response?.replaceAll("_"," ")??"Not answered"}</p>
+      </div>
+      </article>)}<div className="availability-inline">
+      <strong>Your availability</strong>
+      <span>{count??0} hrs/week</span>
+      <Link href="/availability">Edit availability</Link>
+      </div>
+      </section>
+      <aside className="panel">
+      <h2>My groups</h2>{!groups?.length&&<p>You have not joined a study group yet.</p>}<div className="group-list">{(groups??[]).map(g=>
+      <Link key={g.id} className="group-row" href={"/groups/"+g.id}>
+      <strong>{g.name}</strong>
+      <span>{g.focus.replaceAll("_"," ")}</span>
+      </Link>)}</div>
+      <Link className="button button-secondary button-small find-more" href="/find-groups">+ Find more groups</Link>
+      </aside>
+      </div>
+      </main>
     </>
   );
 }
