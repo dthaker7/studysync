@@ -38,7 +38,7 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
   const requesterNames=new Map((requesters??[]).map(p=>[p.id,p.full_name]));
   const tz=profile?.timezone??"America/Chicago";
   const format=(date:string)=>{try{return new Intl.DateTimeFormat("en-US",{timeZone:tz,weekday:"short",month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"}).format(new Date(date));}catch{return new Date(date).toISOString();}};
-  const upcoming=(shared??[]).map((s:{starts_at:string})=>s.starts_at).filter((s:string)=>Date.parse(s)>Date.now());
+  const upcoming=(shared??[]).map((s:{starts_at:string})=>s.starts_at).filter((s:string)=>Date.parse(s)>new Date().getTime());
   const tab=member&&["calendar","members"].includes(query.tab??"")?query.tab:"overview";
   const path="/groups/"+slug;
   return <><AppHeader name={name}/><main className="dashboard group-workspace">
