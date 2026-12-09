@@ -9,9 +9,9 @@ export function AppHeader({ name = "Student", active = "dashboard" }: { name?: s
     <header className="app-header">
       <Logo />
       <nav className="app-nav" aria-label="Main navigation">
-        <Link className={active === "dashboard" ? "active" : ""} href="/dashboard">Dashboard</Link>
-        <Link className={active === "find" ? "active" : ""} href="/find-groups">Find groups</Link>
-        <Link className={active === "availability" ? "active" : ""} href="/availability">Availability</Link>
+        <Link className={active === "dashboard" ? "active" : ""} aria-current={active === "dashboard" ? "page" : undefined} href="/dashboard">Dashboard</Link>
+        <Link className={active === "find" ? "active" : ""} aria-current={active === "find" ? "page" : undefined} href="/find-groups">Find groups</Link>
+        <Link className={active === "availability" ? "active" : ""} aria-current={active === "availability" ? "page" : undefined} href="/availability">Availability</Link>
       </nav>
       <div className="user-chip">
         <span className="avatar">{initials}</span>

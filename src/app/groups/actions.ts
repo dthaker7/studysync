@@ -26,7 +26,7 @@ export async function createGroup(form: FormData) {
   if (enrollmentError || !enrollment) fail("/find-groups", "Enroll in this course before creating a group.");
   const { data, error } = await db.from("study_groups").insert({ course_id: course, organizer_id: user, name, focus, description: field(form,"description").slice(0,2000), max_size: size }).select("id").single();
   if (error || !data) fail("/find-groups", "Could not create your group.");
-  redirect("/groups/" + data.id);
+  redirect("/groups/" + data.id + "?success=created");
 }
 
 export async function setJoinRequest(form: FormData) {
@@ -35,7 +35,7 @@ export async function setJoinRequest(form: FormData) {
   const path = "/groups/" + group;
   const { error } = await db.rpc("set_study_request", { p_group: group, p_cancel: field(form,"cancel") === "true" });
   if (error) fail(path, "Could not change request. Check group capacity and course enrollment.");
-  redirect(path);
+  redirect(path + "?success=" + (field(form,"cancel") === "true" ? "cancelled" : "requested"));
 }
 export async function decideJoinRequest(form: FormData) {
   const { db } = await context();
@@ -43,7 +43,7 @@ export async function decideJoinRequest(form: FormData) {
   const path = "/groups/" + group;
   const { error } = await db.rpc("decide_study_request", { p_request: id(form,"request"), p_approve: field(form,"approve") === "true" });
   if (error) fail(path, "Could not decide request. It may no longer be pending or the group may be full.");
-  redirect(path);
+  redirect(path + "?success=" + (field(form,"approve") === "true" ? "approved" : "declined"));
 }
 
 export async function proposeSession(form: FormData) {
@@ -65,7 +65,7 @@ export async function proposeSession(form: FormData) {
   if (sharedError || !Array.from({ length: duration / 30 }, (_, i) => start + i * 1800000).every(t => sharedTimes.has(t))) fail(path, "Choose a time and duration when everyone is free.");
   const { error } = await db.from("sessions").insert({ group_id: group, created_by: user, title, starts_at: new Date(start).toISOString(), ends_at: new Date(start + duration*60000).toISOString(), meeting_url: url || null, agenda: field(form,"agenda").slice(0,2000) });
   if (error) fail(path,"Could not schedule session. Only members may schedule.");
-  redirect(path);
+  redirect(path + "?success=" + ("scheduled"));
 }
 
 export async function saveRsvp(form: FormData) {
@@ -79,5 +79,5 @@ export async function saveRsvp(form: FormData) {
   if (check || !existing) fail(path,"Session not found.");
   const { error } = await db.from("session_rsvps").upsert({session_id:session,profile_id:user,response,updated_at:new Date().toISOString()});
   if (error) fail(path,"Could not save RSVP.");
-  redirect(path);
+  redirect(path + "?success=" + ("rsvp"));
 }

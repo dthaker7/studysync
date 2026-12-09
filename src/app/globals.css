@@ -246,3 +246,21 @@ button, a { -webkit-tap-highlight-color: transparent; }
   .calendar-panel { grid-template-columns: 1fr; }
   .shared-calendar { grid-column: 1; }
 }
+
+/* Usability evaluation refinements */
+:where(a,button,input,select,textarea):focus-visible { outline: 3px solid #175fc2; outline-offset: 3px; }
+button:disabled { opacity: .6; cursor: not-allowed; }
+.availability-row button.selected { background: var(--teal-dark); border-color: var(--teal-dark); color: white; font-weight: 800; }
+.availability-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; font-size: 13px; }
+.availability-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.availability-legend i { display: inline-grid; place-items: center; width: 20px; height: 20px; border: 1px solid var(--line); border-radius: 4px; font-style: normal; }
+.availability-legend i.legend-selected { background: var(--teal-dark); color: white; border-color: var(--teal-dark); }
+.availability-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.availability-tools .button { padding: 0 8px; }
+.availability-summary .availability-status { margin: 12px 0; font-size: 13px; }
+.field-hint { color: var(--muted); line-height: 1.4; }
+.course-tabs, .workspace-tabs { flex-wrap: wrap; }
+.group-workspace > .panel { margin-bottom: 18px; }
+.group-workspace .session-card, .dashboard-grid .session-card { grid-template-columns: minmax(0,1fr); margin-bottom: 12px; overflow-wrap: anywhere; }
+.match-grid + .panel { margin-top: 24px; }
+@media (max-width:620px) { .availability-tools { grid-template-columns: 1fr; } .workspace-tabs { gap: 8px; } }
