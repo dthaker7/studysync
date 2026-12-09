@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { listCourseGroups } from "@/lib/study-groups";
 import { createClient } from "@/lib/supabase/server";
 
 export async function GET(request: Request) {
@@ -12,7 +13,7 @@ export async function GET(request: Request) {
   const ids = (enrollments ?? []).map(e => e.course_id);
   if (course && !ids.includes(course)) return NextResponse.json({ error: "Course not enrolled" }, { status: 403 });
   if (!ids.length) return NextResponse.json({ groups: [] });
-  const { data: groups, error: groupError } = await db.from("study_groups").select("id,name,description,focus,max_size,course_id").in("course_id", course ? [course] : ids);
+  const { data: groups, error: groupError } = await listCourseGroups(db, course ? [course] : ids);
   if (groupError) return NextResponse.json({ error: "Unable to load groups" }, { status: 500 });
   return NextResponse.json({ groups: groups ?? [] }, { headers: { "Cache-Control": "private, no-store" } });
 }
