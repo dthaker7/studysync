@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SubmitButton } from "@/components/submit-button";
 import { Logo } from "@/components/logo";
 import { saveProfile } from "./actions";
 
@@ -34,7 +35,7 @@ export default function OnboardingPage() {
           <div className="field"><label htmlFor="timezone">Your time zone</label><select id="timezone" name="timezone" defaultValue="America/Chicago"><option value="America/Chicago">Central Time</option><option value="America/New_York">Eastern Time</option><option value="America/Denver">Mountain Time</option><option value="America/Los_Angeles">Pacific Time</option></select></div>
           <fieldset><legend>Preferred group size</legend><label><input type="radio" name="groupSize" value="2-3" /> 2–3 people</label><label><input type="radio" name="groupSize" value="4-5" defaultChecked /> 4–5 people</label><label><input type="radio" name="groupSize" value="6+" /> 6+ people</label></fieldset>
           <fieldset><legend>Study style</legend><label><input type="checkbox" name="studyStyles" value="homework_help" defaultChecked /> Homework help</label><label><input type="checkbox" name="studyStyles" value="exam_review" defaultChecked /> Exam review</label><label><input type="checkbox" name="studyStyles" value="project_discussion" /> Project discussion</label></fieldset>
-          <button className="button" type="submit">Continue to availability</button>
+          <SubmitButton pendingLabel="Saving profile…">Continue to availability</SubmitButton>
         </aside>
       </form>
     </main>
