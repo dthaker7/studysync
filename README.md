@@ -1,66 +1,75 @@
 # StudySync
 
-StudySync helps online graduate students form course-based study groups around real schedule overlap, propose sessions, and RSVP in their own time zones.
+StudySync helps university students discover course-based study groups, find overlapping availability, request membership, schedule study sessions, and respond to invitations.
 
-**Live site:** [studysync-dkme.onrender.com](https://studysync-dkme.onrender.com)
+**CS 409 — The Art of Web Programming, Fall 2026**
 
-## Current foundation
+- [Hosted application](https://studysync-dkme.onrender.com/)
+- [Source repository](https://github.com/dthaker7/studysync)
 
-- Responsive landing page based on the validated prototype
-- Supabase email/password sign-up with immediate onboarding, login, logout, and session refresh
-- Course and preference onboarding
-- Interactive weekly availability grid
-- Suggested-group and dashboard views
-- PostgreSQL schema with row-level security for groups, requests, sessions, RSVPs, and posts
-- GitHub Actions checks for lint and production builds
+## Implemented user flows
 
-## Stack
+1. Sign up or log in using email and password.
+2. Choose courses, study preferences and time zone.
+3. Select and save weekly availability.
+4. Discover and search actual study groups in enrolled courses, ranked by shared availability.
+5. Create a group or request membership; organizers approve or decline pending requests.
+6. Propose study sessions during shared free time and save meeting links and agendas.
+7. RSVP to sessions and see upcoming sessions and memberships on the dashboard.
 
-- Next.js App Router and TypeScript
-- React and responsive custom CSS
-- Supabase Auth and PostgreSQL
-- Vercel-ready deployment
+## Architecture
 
-## Local setup
+React and responsive CSS provide the frontend. Next.js App Router and TypeScript provide the JavaScript runtime backend, REST route handlers and server actions. Supabase provides authentication, PostgreSQL, row-level security and database functions. Render hosts the application; GitHub Actions runs lint and production builds.
 
-1. Install dependencies:
+The browser calls the application REST API from the group search interface using fetch. Server-rendered pages and REST routes share the group query service. Server actions handle mutations with authorization and validation; Supabase's PostgreSQL-backed REST interface and RPCs persist data.
 
-   ```bash
-   npm install
-   ```
+## REST API
 
-2. Create a Supabase project and run `supabase/migrations/202612070001_initial_schema.sql` in its SQL editor.
+| Method and route | Description |
+|---|---|
+| GET /api/health | Public application health status |
+| GET /api/groups | Authenticated group collection for enrolled courses |
+| GET /api/groups?course=UUID | Authenticated collection filtered to an enrolled course |
 
-3. Copy `.env.example` to `.env.local` and add the Supabase project URL and publishable key.
+The group collection returns JSON with a groups array. Missing authentication returns 401; requesting an unenrolled course returns 403; database failures return 500. Queries use the authenticated Supabase client, not a privileged service key.
 
-4. In Supabase Auth URL configuration, add `http://localhost:3000/auth/callback` as an allowed redirect URL.
+## Design and heuristic revisions
 
-5. Start the app:
+StudySync uses consistent navigation, clear labels and visible feedback to help students progress from profile setup to scheduling. Responsive layouts adapt to narrower screens. The availability grid emphasizes the selection task; suggested groups display shared hours rather than opaque scores.
 
-   ```bash
-   npm run dev
-   ```
+The following issues were identified during the team's AI-assisted self-review of the implemented interface; these are not represented as peer-evaluation observations. Add the actual November 17 peer feedback separately in the final submission.
 
-Open [http://localhost:3000](http://localhost:3000).
+| Nielsen heuristic | Issue | Revision |
+|---|---|---|
+| Visibility of system status | Submitting a form did not consistently communicate progress or success | Pending button labels, disabled repeated submissions, and success banners |
+| User control and freedom | Clearing a timetable required individual clicks | Clear all and Reset changes controls |
+| Recognition rather than recall | Availability relied on color alone | Checkmarks, legend, selected-hour count |
+| Error prevention | Users could select durations exceeding the shared time | Duration options restricted to contiguous shared availability; server validation retained |
+| Consistency and standards | Current tabs and keyboard focus were not consistently conveyed | Active states, aria-current and focus-visible styles |
 
-Without environment variables, public pages and the dashboard render in preview mode; account creation and saved data remain disabled.
+## Local development
 
-## Commands
+1. Use Node.js 22–24 and run `npm ci`.
+2. Create a Supabase project and apply both SQL migrations in `supabase/migrations/` in filename order.
+3. Copy `.env.example` to `.env.local` and configure the Supabase URL and publishable key.
+4. Configure allowed authentication redirect URLs for your local/hosted application.
+5. Run `npm run dev` and visit http://localhost:3000.
 
-```bash
-npm run dev
+Protected workflows require a configured Supabase project and a signed-in account.
+
+## Validation
+
+```sh
 npm run lint
 npm run build
 ```
 
-## Data safety
+GitHub Actions runs both checks. Database integration checks exercised atomic availability replacement, timezone overlap, join requests, cancellation, organizer approval, unauthorized approval rejection, session persistence, RSVP persistence and member-only access, with temporary test data rolled back.
 
-Do not commit `.env.local`, Supabase secrets, or real student records. Demo data should remain fictional.
+For browser acceptance testing, use two accounts enrolled in the same course. Complete onboarding, save intersecting availability, create a group, request membership, approve the request, schedule a session and RSVP. Refresh after each mutation to verify persistence. Check desktop and mobile layouts and verify the REST search results and empty states.
 
-## Roadmap
+## Data safety and limitations
 
-- Persist and rank group matches by shared availability
-- Group creation and organizer approval workflow
-- Group calendar, session proposals, and RSVP updates
-- Notifications and email reminders
-- End-to-end Playwright coverage
+Never commit secrets or real student records. Authentication and authorization are distinct: the database checks membership and ownership for restricted operations. The current course catalog is limited to the four configured courses. Matching uses the current week's shared time slots; notifications and automated reminders are not implemented.
+
+The final submission should include the actual team roster and responsibilities, proposal/prototype evidence, peer evaluation feedback, video and grader repository access.
