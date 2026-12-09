@@ -46,70 +46,70 @@ export default async function GroupPage({ params, searchParams }: { params: Prom
   return (
     <>
       <AppHeader name={name}/>
-      <<main className="dashboard group-workspace">
+      <main className="dashboard group-workspace">
   <Link className="back-link" href={member?"/dashboard":"/find-groups"}>← Back</Link>
   <div className="workspace-title">
-      <<div>
-      <<h1>{group.name}</h1>
-      <<p>{course?.code} · {group.focus.replaceAll("_"," ")} · {(members??[]).length} of {group.max_size} members</p>
-      <<p>{group.description}</p>
-      <</div>
-      <</div>
+      <div>
+      <h1>{group.name}</h1>
+      <p>{course?.code} · {group.focus.replaceAll("_"," ")} · {(members??[]).length} of {group.max_size} members</p>
+      <p>{group.description}</p>
+      </div>
+      </div>
   {query.error&&<p role="alert" className="form-message">{query.error}</p>}
   {query.success&&<p role="status" className="success-banner">{({created:"Study group created.",requested:"Join request sent.",cancelled:"Join request cancelled.",approved:"Join request approved.",declined:"Join request declined.",scheduled:"Session scheduled successfully.",rsvp:"Your RSVP was saved."} as Record<string,string>)[query.success]??""}</p>}
   {member&&<div className="workspace-tabs">{["overview","calendar","members"].map(t=>
-      <<Link className={t===tab?"button button-small":"button button-secondary button-small"} key={t} aria-current={t===tab?"page":undefined} href={path+"?tab="+t}>{t[0].toUpperCase()+t.slice(1)}</Link>)}</div>}
+      <Link className={t===tab?"button button-small":"button button-secondary button-small"} key={t} aria-current={t===tab?"page":undefined} href={path+"?tab="+t}>{t[0].toUpperCase()+t.slice(1)}</Link>)}</div>}
   {!member&&<section className="panel">
-      <<h2>Join this group</h2>
-      <<p>{request?.status==="pending"?"Your request is pending organizer approval.":request?.status==="rejected"?"Your previous request was declined.":"Request membership to schedule sessions and RSVP."}</p>
-      <<form action={setJoinRequest}>
-      <<input type="hidden" name="group" value={slug}/>
-      <<input type="hidden" name="cancel" value={String(request?.status==="pending")}/>
-      <<SubmitButton pendingLabel="Updating request…" disabled={request?.status!=="pending"&&(members??[]).length>=group.max_size}>{request?.status==="pending"?"Cancel request":"Request to join"}</SubmitButton>
-      <</form>
-      <</section>}
+      <h2>Join this group</h2>
+      <p>{request?.status==="pending"?"Your request is pending organizer approval.":request?.status==="rejected"?"Your previous request was declined.":"Request membership to schedule sessions and RSVP."}</p>
+      <form action={setJoinRequest}>
+      <input type="hidden" name="group" value={slug}/>
+      <input type="hidden" name="cancel" value={String(request?.status==="pending")}/>
+      <SubmitButton pendingLabel="Updating request…" disabled={request?.status!=="pending"&&(members??[]).length>=group.max_size}>{request?.status==="pending"?"Cancel request":"Request to join"}</SubmitButton>
+      </form>
+      </section>}
   {(!member||tab==="members"||tab==="overview")&&<section className="panel">
-      <<h2>Members</h2>
-      <<div className="member-list">{(members??[]).map(m=>
-      <<div className="member-row" key={m.profile_id}>
-      <<span className="avatar">{(names.get(m.profile_id)?.full_name??"Student").slice(0,2).toUpperCase()}</span>
-      <<span>
-      <<strong>{names.get(m.profile_id)?.full_name??"Student"}{m.profile_id===user?" (you)":""}</strong>
-      <<small>{m.role}</small>
-      <</span>
-      <</div>)}</div>
-      <</section>}
+      <h2>Members</h2>
+      <div className="member-list">{(members??[]).map(m=>
+      <div className="member-row" key={m.profile_id}>
+      <span className="avatar">{(names.get(m.profile_id)?.full_name??"Student").slice(0,2).toUpperCase()}</span>
+      <span>
+      <strong>{names.get(m.profile_id)?.full_name??"Student"}{m.profile_id===user?" (you)":""}</strong>
+      <small>{m.role}</small>
+      </span>
+      </div>)}</div>
+      </section>}
   {organizer&&tab==="overview"&&<section className="panel">
-      <<h2>Join requests</h2>{!requests?.length&&<p>No pending requests.</p>}{(requests??[]).map(r=>
-      <<form className="match-actions" action={decideJoinRequest} key={r.id}>
-      <<input type="hidden" name="group" value={slug}/>
-      <<input type="hidden" name="request" value={r.id}/>
-      <<strong>{requesterNames.get(r.requester_id)??"Student"}</strong>
-      <<SubmitButton className="button button-small" name="approve" value="true" pendingLabel="Approving…">Approve</SubmitButton>
-      <<SubmitButton className="button button-secondary button-small" name="approve" value="false" pendingLabel="Declining…">Decline</SubmitButton>
-      <</form>)}</section>}
+      <h2>Join requests</h2>{!requests?.length&&<p>No pending requests.</p>}{(requests??[]).map(r=>
+      <form className="match-actions" action={decideJoinRequest} key={r.id}>
+      <input type="hidden" name="group" value={slug}/>
+      <input type="hidden" name="request" value={r.id}/>
+      <strong>{requesterNames.get(r.requester_id)??"Student"}</strong>
+      <SubmitButton className="button button-small" name="approve" value="true" pendingLabel="Approving…">Approve</SubmitButton>
+      <SubmitButton className="button button-secondary button-small" name="approve" value="false" pendingLabel="Declining…">Decline</SubmitButton>
+      </form>)}</section>}
   {(!member||tab==="calendar"||tab==="overview")&&<section className="panel">
-      <<h2>Shared availability this week</h2>{sharedError?<p>Availability could not be loaded.</p>:<>
-      <<p>{(shared??[]).length/2} shared hours · {tz}</p>{!upcoming.length?<p>No remaining shared slots this week. Update your availability to find a shared time.</p>:<ul>{upcoming.slice(0,30).map((s:string)=>
-      <<li key={s}>{format(s)}</li>)}</ul>}</>}</section>}
+      <h2>Shared availability this week</h2>{sharedError?<p>Availability could not be loaded.</p>:<>
+      <p>{(shared??[]).length/2} shared hours · {tz}</p>{!upcoming.length?<p>No remaining shared slots this week. Update your availability to find a shared time.</p>:<ul>{upcoming.slice(0,30).map((s:string)=>
+      <li key={s}>{format(s)}</li>)}</ul>}</>}</section>}
   {member&&tab==="overview"&&<section className="panel">
-      <<h2>Upcoming sessions</h2>{!sessions?.length&&<p>No upcoming sessions.</p>}{(sessions??[]).map(s=>
-      <<article className="session-card" key={s.id}>
-      <<div>
-      <<h3>{s.title}</h3>
-      <<p>{format(s.starts_at)} — {format(s.ends_at)}</p>{s.meeting_url&&/^https?:\/\//i.test(s.meeting_url)&&<p><a href={s.meeting_url} target="_blank" rel="noreferrer">Join meeting</a>
-      <</p>}<p>{s.agenda}</p>
-      <<form action={saveRsvp} className="rsvp-row">
-      <<input type="hidden" name="group" value={slug}/>
-      <<input type="hidden" name="session" value={s.id}/>{[["going","Going"],["maybe","Maybe"],["cant_go","Can't go"]].map(([value,label])=>
-      <<button key={value} name="response" value={value} aria-pressed={rsvps?.find(r=>r.session_id===s.id)?.response===value} className={rsvps?.find(r=>r.session_id===s.id)?.response===value?"active":""} type="submit">{label}</button>)}</form>
-      <</div>
-      <</article>)}<Link className="button" href={path+"?tab=calendar"}>Find a time</Link>
-      <</section>}
+      <h2>Upcoming sessions</h2>{!sessions?.length&&<p>No upcoming sessions.</p>}{(sessions??[]).map(s=>
+      <article className="session-card" key={s.id}>
+      <div>
+      <h3>{s.title}</h3>
+      <p>{format(s.starts_at)} — {format(s.ends_at)}</p>{s.meeting_url&&/^https?:\/\//i.test(s.meeting_url)&&<p><a href={s.meeting_url} target="_blank" rel="noreferrer">Join meeting</a>
+      </p>}<p>{s.agenda}</p>
+      <form action={saveRsvp} className="rsvp-row">
+      <input type="hidden" name="group" value={slug}/>
+      <input type="hidden" name="session" value={s.id}/>{[["going","Going"],["maybe","Maybe"],["cant_go","Can't go"]].map(([value,label])=>
+      <button key={value} name="response" value={value} aria-pressed={rsvps?.find(r=>r.session_id===s.id)?.response===value} className={rsvps?.find(r=>r.session_id===s.id)?.response===value?"active":""} type="submit">{label}</button>)}</form>
+      </div>
+      </article>)}<Link className="button" href={path+"?tab=calendar"}>Find a time</Link>
+      </section>}
   {member&&tab==="calendar"&&<section className="panel">
-      <<h2>Propose a session</h2>
-      <<SessionForm group={slug} times={upcoming.map((value:string)=>({value,label:format(value)}))}/>
-      <</section>}
+      <h2>Propose a session</h2>
+      <SessionForm group={slug} times={upcoming.map((value:string)=>({value,label:format(value)}))}/>
+      </section>}
   </main>
     </>
   );
