@@ -24,7 +24,7 @@ begin
  end if;
  update public.join_requests set status = case when p_approve then 'approved' else 'rejected' end, decided_at = now() where id = r.id;
 end $$;
-revoke all on function public.decide_study_request(uuid,boolean) from public;
+revoke all on function public.decide_study_request(uuid,boolean) from public, anon, authenticated;
 grant execute on function public.decide_study_request(uuid,boolean) to authenticated;
 drop policy if exists "Members read sessions" on public.sessions;
 drop policy if exists "Members create sessions" on public.sessions;
@@ -37,7 +37,7 @@ create policy "Members manage own RSVP" on public.session_rsvps for all to authe
 drop policy if exists "Requesters create pending requests" on public.join_requests;
 drop policy if exists "Requesters cancel pending requests" on public.join_requests;
 create or replace function public.set_study_request(p_group uuid, p_cancel boolean)
-returns void language plpgsql security definer set search_path = '' as $
+returns void language plpgsql security definer set search_path = '' as $body$
 declare g public.study_groups%rowtype; u uuid := auth.uid();
 begin
  if u is null then raise exception 'Not authenticated'; end if;
@@ -53,13 +53,13 @@ begin
  insert into public.join_requests(group_id,requester_id) values(p_group,u)
  on conflict(group_id,requester_id) do update set status='pending',decided_at=null,created_at=now()
  where public.join_requests.status in ('cancelled','rejected');
-end $;
-revoke all on function public.set_study_request(uuid,boolean) from public;
+end $body$;
+revoke all on function public.set_study_request(uuid,boolean) from public, anon, authenticated;
 grant execute on function public.set_study_request(uuid,boolean) to authenticated;
 
 -- Return only aggregate shared times, not other students' individual availability.
 create or replace function public.study_shared_times(p_group uuid)
-returns table(starts_at timestamptz) language sql stable security definer set search_path = '' as $
+returns table(starts_at timestamptz) language sql stable security definer set search_path = '' as $body$
  with eligible as (
   select g.id from public.study_groups g where g.id=p_group and auth.uid() is not null
   and (exists(select 1 from public.course_enrollments e where e.profile_id=auth.uid() and e.course_id=g.course_id)
@@ -78,12 +78,12 @@ returns table(starts_at timestamptz) language sql stable security definer set se
   ) s(t)
  )
  select t from slots group by t having count(distinct profile_id)=(select count(*) from people) order by t;
-$;
-revoke all on function public.study_shared_times(uuid) from public;
+$body$;
+revoke all on function public.study_shared_times(uuid) from public, anon, authenticated;
 grant execute on function public.study_shared_times(uuid) to authenticated;
 -- Replace weekly availability in a single transaction.
 create or replace function public.replace_study_availability(p_slots jsonb)
-returns void language plpgsql security invoker set search_path = '' as $
+returns void language plpgsql security invoker set search_path = '' as $body$
 declare u uuid := auth.uid();
 begin
  if u is null then raise exception 'Not authenticated'; end if;
@@ -95,8 +95,8 @@ begin
  select distinct u, day, hour*60,(hour+1)*60 from jsonb_to_recordset(p_slots) as r(day int,hour int)
  where day between 0 and 6 and hour between 9 and 22;
  update public.profiles set onboarding_completed=true where id=u;
-end $;
-revoke all on function public.replace_study_availability(jsonb) from public;
+end $body$;
+revoke all on function public.replace_study_availability(jsonb) from public, anon, authenticated;
 grant execute on function public.replace_study_availability(jsonb) to authenticated;
 
 -- Remove ambiguous correlated group_id references from existing policies.
@@ -106,4 +106,5 @@ create policy "Members read posts" on public.group_posts for select to authentic
 create policy "Members create posts" on public.group_posts for insert to authenticated with check (author_id=auth.uid() and exists(select 1 from public.group_members gm where gm.group_id=group_posts.group_id and gm.profile_id=auth.uid()));
 drop policy if exists "Users create groups" on public.study_groups;
 create policy "Enrolled users create groups" on public.study_groups for insert to authenticated with check (organizer_id=auth.uid() and exists(select 1 from public.course_enrollments e where e.profile_id=auth.uid() and e.course_id=study_groups.course_id));
+revoke execute on function public.add_group_organizer() from public, anon, authenticated;
 commit;
