@@ -17,3 +17,7 @@ export async function GET(request: Request) {
   if (groupError) return NextResponse.json({ error: "Unable to load groups" }, { status: 500 });
   return NextResponse.json({ groups: groups ?? [] }, { headers: { "Cache-Control": "private, no-store" } });
 }
+
+import { mutation } from "@/lib/api-mutation";
+import { createStudyGroup } from "@/lib/study-workflows";
+export async function POST(request:Request){return mutation(request,createStudyGroup,201);}
