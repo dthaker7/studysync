@@ -21,7 +21,7 @@ StudySync helps university students discover course-based study groups, find ove
 
 React and responsive CSS provide the frontend. Next.js App Router and TypeScript provide the JavaScript runtime backend, REST route handlers and server actions. Supabase provides authentication, PostgreSQL, row-level security and database functions. Render hosts the application; GitHub Actions runs lint and production builds.
 
-The browser calls the application REST API from the group search interface using fetch. Server-rendered pages and REST routes share the group query service. Server actions handle mutations with authorization and validation; Supabase's PostgreSQL-backed REST interface and RPCs persist data.
+The browser calls the application REST API from the group search interface using fetch. Server-rendered pages and REST routes share the group query service. REST mutation endpoints and server actions share the same workflow service, authorization and validation; Supabase's PostgreSQL-backed REST interface and RPCs persist data.
 
 ## REST API
 
@@ -30,6 +30,11 @@ The browser calls the application REST API from the group search interface using
 | GET /api/health | Public application health status |
 | GET /api/groups | Authenticated group collection for enrolled courses |
 | GET /api/groups?course=UUID | Authenticated collection filtered to an enrolled course |
+| POST /api/groups | Create a group (course, name, focus, size, description) |
+| POST /api/groups/:id/requests | Request membership or cancel with a boolean cancel field |
+| PATCH /api/groups/:id/requests/:requestId | Organizer approves or rejects using boolean approve |
+| POST /api/groups/:id/sessions | Schedule a session (title, start, duration, url, agenda) |
+| PUT /api/groups/:id/sessions/:sessionId/rsvp | Save response (going, maybe, cant_go) |
 
 The group collection returns JSON with a groups array. Missing authentication returns 401; requesting an unenrolled course returns 403; database failures return 500. Queries use the authenticated Supabase client, not a privileged service key.
 
@@ -37,7 +42,7 @@ The group collection returns JSON with a groups array. Missing authentication re
 
 StudySync uses consistent navigation, clear labels and visible feedback to help students progress from profile setup to scheduling. Responsive layouts adapt to narrower screens. The availability grid emphasizes the selection task; suggested groups display shared hours rather than opaque scores.
 
-The following issues were identified during the team's AI-assisted self-review of the implemented interface; these are not represented as peer-evaluation observations. Add the actual November 17 peer feedback separately in the final submission.
+The following implemented revisions address findings from an AI-assisted self-evaluation of the interface. These findings are distinct from the November 17 peer evaluation.
 
 | Nielsen heuristic | Issue | Revision |
 |---|---|---|
@@ -72,4 +77,4 @@ For browser acceptance testing, use two accounts enrolled in the same course. Co
 
 Never commit secrets or real student records. Authentication and authorization are distinct: the database checks membership and ownership for restricted operations. The current course catalog is limited to the four configured courses. Matching uses the current week's shared time slots; notifications and automated reminders are not implemented.
 
-The final submission should include the actual team roster and responsibilities, proposal/prototype evidence, peer evaluation feedback, video and grader repository access.
+The hosted service uses Render's free tier and may take time to wake up after inactivity. GitHub grader account uiucwp has read access.
